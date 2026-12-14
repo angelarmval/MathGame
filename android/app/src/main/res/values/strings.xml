@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Math Adventure</string>
+    <string name="title_activity_main">Math Adventure</string>
+    <string name="package_name">com.angelarmval.mathadventure</string>
+    <string name="custom_url_scheme">com.angelarmval.mathadventure</string>
+</resources>
