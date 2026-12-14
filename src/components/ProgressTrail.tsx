@@ -46,29 +46,84 @@ export function ProgressTrail({ completedCount, totalCount }: ProgressTrailProps
         />
       </div>
 
-      {/* Mini SVG milestone trail */}
-      <svg
-        viewBox="0 0 320 20"
-        fill="none"
-        aria-hidden="true"
-        className="w-full h-5"
-        preserveAspectRatio="none"
-      >
-        <line
-          x1="10"
-          y1="10"
-          x2="310"
-          y2="10"
-          stroke="#CBD5E1"
-          strokeWidth="2.5"
-          strokeDasharray="5 5"
-          strokeLinecap="round"
-        />
-        <circle cx="10" cy="10" r="4" fill="#0284C7" />
-        <circle cx="110" cy="10" r="3" fill={percent >= 33 ? '#0EA5E9' : '#CBD5E1'} />
-        <circle cx="210" cy="10" r="3" fill={percent >= 67 ? '#10B981' : '#CBD5E1'} />
-        <circle cx="310" cy="10" r="4.5" fill={percent >= 100 ? '#F59E0B' : '#CBD5E1'} />
-      </svg>
+      {/* Animated SVG milestone trail with moving explorer marker */}
+      <div className="relative w-full h-7 flex items-center" aria-hidden="true">
+        <svg
+          viewBox="0 0 320 24"
+          fill="none"
+          className="w-full h-6"
+          preserveAspectRatio="none"
+        >
+          <line
+            x1="12"
+            y1="12"
+            x2="308"
+            y2="12"
+            stroke="#CBD5E1"
+            strokeWidth="2.5"
+            strokeDasharray="5 5"
+            strokeLinecap="round"
+          />
+          <circle cx="12" cy="12" r="4" fill="#0284C7" />
+          <circle
+            cx="110"
+            cy="12"
+            r="3"
+            fill={percent >= 33 ? '#0EA5E9' : '#CBD5E1'}
+          />
+          <circle
+            cx="210"
+            cy="12"
+            r="3"
+            fill={percent >= 67 ? '#10B981' : '#CBD5E1'}
+          />
+          <circle
+            cx="308"
+            cy="12"
+            r="5"
+            fill={percent >= 100 ? '#F59E0B' : '#CBD5E1'}
+          />
+        </svg>
+
+        {/* Moving explorer marker along the path */}
+        <motion.div
+          className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 pointer-events-none"
+          initial={false}
+          animate={{ left: `${Math.min(96, Math.max(4, percent))}%` }}
+          transition={
+            shouldReduceMotion
+              ? { duration: 0.01 }
+              : { duration: 0.25, ease: 'easeOut' }
+          }
+        >
+          <motion.svg
+            viewBox="0 0 24 24"
+            className="w-6 h-6 drop-shadow-xs"
+            fill="none"
+            animate={
+              shouldReduceMotion ? undefined : { y: [0, -2.5, 0] }
+            }
+            transition={
+              shouldReduceMotion
+                ? undefined
+                : { duration: 1.4, repeat: Infinity, ease: 'easeInOut' }
+            }
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              fill="#F59E0B"
+              stroke="#FFFFFF"
+              strokeWidth="2"
+            />
+            <path
+              d="M12 6.5L13.7 10.3L17.5 12L13.7 13.7L12 17.5L10.3 13.7L6.5 12L10.3 10.3L12 6.5Z"
+              fill="#FEF3C7"
+            />
+          </motion.svg>
+        </motion.div>
+      </div>
     </div>
   )
 }

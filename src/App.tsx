@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { GameScreen as GamePlayScreen } from './components/GameScreen'
 import { HomeScreen } from './components/HomeScreen'
 import { ResultScreen } from './components/ResultScreen'
+import { AdventureBackdrop } from './components/svg/AdventureBackdrop'
 import type {
   AnswerRecord,
   Difficulty,
@@ -89,8 +90,9 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="adventure-bg min-h-dvh flex flex-col justify-between px-4 py-5 sm:px-6 sm:py-8">
-        <main className="w-full my-auto">
+      <div className="adventure-bg relative min-h-dvh flex flex-col justify-between px-4 py-5 sm:px-6 sm:py-8 overflow-x-hidden">
+        <AdventureBackdrop />
+        <main className="relative z-10 w-full my-auto">
           {screen === 'home' && (
             <motion.div
               key="home"
@@ -158,7 +160,7 @@ export function App() {
           )}
         </main>
 
-        <footer className="mt-6 text-center text-xs text-slate-500">
+        <footer className="relative z-10 mt-6 text-center text-xs text-slate-500">
           Math Adventure · Latihan berhitung interaktif
         </footer>
       </div>
