@@ -15,6 +15,7 @@ import type { AnswerRecord, Question } from '../types/game'
 import { validateAnswerInput } from '../utils/validation'
 import { CelebrationBurst } from './CelebrationBurst'
 import { ProgressTrail } from './ProgressTrail'
+import { MathBuddy } from './svg/MathBuddy'
 import { MathDecor } from './svg/MathDecor'
 
 interface GameScreenProps {
@@ -110,12 +111,23 @@ function QuestionCard({
       <MathDecor />
       <CelebrationBurst active={Boolean(currentAnswerRecord?.isCorrect)} />
 
-      <div className="relative z-10 space-y-5">
+      <div className="relative z-10 space-y-4">
+        <MathBuddy
+          expression={question.expression}
+          state={
+            !isAnswered
+              ? 'thinking'
+              : currentAnswerRecord.isCorrect
+                ? 'correct'
+                : 'incorrect'
+          }
+        />
+
         <motion.div
           initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
           animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
           transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="text-center py-3 sm:py-5"
+          className="text-center py-2 sm:py-4"
         >
           <p className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 mb-2">
             Berapakah hasilnya?
