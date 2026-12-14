@@ -1,0 +1,24 @@
+<svg fill="#0369a1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title-final"><title>Math Adventure</title>
+  <title id="title-final">Math Adventure Logo</title>
+  <g id="symbol">
+    <!-- Twin adventure mountain peaks forming geometric M (Ocean Blue #0369A1, exact 45-degree diagonals) -->
+    <path fill="#0369a1" d="
+      M 24 216
+      V 68
+      C 24 46 52 38 68 56
+      L 128 116
+      L 188 56
+      C 204 38 232 46 232 68
+      V 216
+      H 188
+      V 120
+      L 140 168
+      C 133 175 123 175 116 168
+      L 68 120
+      V 216
+      Z
+    "/>
+    <!-- Warm Explorer Sun / North Orb sitting above the valley (Amber #D97706, >= 3:1 contrast on white) -->
+    <circle cx="128" cy="54" r="22" fill="#0369a1"/>
+  </g>
+</svg>

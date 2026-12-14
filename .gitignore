@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Installed local agent skill library (contains 1,400+ reference SVGs)
+.agents/

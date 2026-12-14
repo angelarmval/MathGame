@@ -13,7 +13,8 @@ describe('Math Adventure integration flow', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    // Verify home screen options
+    // Verify home screen options & brand logo
+    expect(screen.getByRole('img', { name: /Logo Math Adventure/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Math Adventure/i })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: /Mudah/i })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: /Sedang/i })).toBeInTheDocument()

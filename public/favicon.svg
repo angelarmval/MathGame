@@ -1,6 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#0284C7"/>
-  <circle cx="32" cy="32" r="21" fill="#FEF3C7"/>
-  <path d="M32 14L37.2 26.8L50 32L37.2 37.2L32 50L26.8 37.2L14 32L26.8 26.8L32 14Z" fill="#F59E0B" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/>
-  <circle cx="32" cy="32" r="5" fill="#0369A1"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>Math Adventure</title><rect width="256" height="256" rx="57.6" fill="#0369A1"/><g transform="translate(30.34 33.39) scale(0.763)" fill="#ffffff">
+  <title id="title-a">Math Adventure — Summit M (Black)</title>
+  <!-- Exact 45-degree diagonals:
+       Left stem: x=24..68. Peak left: (68, 60) -> central valley (128, 120) is dx=60, dy=60 (exact 45 deg!).
+       Inner left diagonal: (68, 120) -> (128, 180) is dx=60, dy=60 (exact 45 deg!).
+       Right side symmetric around x=128. -->
+  <g id="symbol">
+    <path fill="#ffffff" d="
+      M 24 216
+      V 68
+      C 24 46 52 38 68 56
+      L 128 116
+      L 188 56
+      C 204 38 232 46 232 68
+      V 216
+      H 188
+      V 120
+      L 140 168
+      C 133 175 123 175 116 168
+      L 68 120
+      V 216
+      Z
+    "/>
+    <circle cx="128" cy="54" r="22" fill="#ffffff"/>
+  </g>
+</g></svg>
