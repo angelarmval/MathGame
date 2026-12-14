@@ -2,7 +2,9 @@ export type Difficulty = 'mudah' | 'sedang' | 'sulit'
 
 export type QuestionCount = 10 | 20 | 30 | 40 | 50
 
-export type GameScreen = 'home' | 'playing' | 'result'
+export type TimerMode = 'none' | 'per-question'
+
+export type GameScreen = 'home' | 'help' | 'leaderboard' | 'playing' | 'result'
 
 export type QuestionStatus = 'unanswered' | 'answered'
 
@@ -16,9 +18,21 @@ export interface Question {
 export interface AnswerRecord {
   questionId: string
   expression: string
-  userAnswer: number
+  userAnswer: number | null
   correctAnswer: number
   isCorrect: boolean
+  timedOut?: boolean
+}
+
+export interface LeaderboardEntry {
+  id: string
+  difficulty: Difficulty
+  score: number
+  totalQuestions: number
+  percentage: number
+  durationSeconds: number
+  timerMode: TimerMode
+  completedAt: string
 }
 
 export interface DifficultyOption {

@@ -1,15 +1,19 @@
 import {
+  BookOpen,
   CheckCircle2,
-  Compass,
+  Clock,
   Play,
   Shuffle,
   Sparkles,
   Target,
+  Trophy,
+  Volume2,
+  VolumeX,
   Zap,
 } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { DIFFICULTY_OPTIONS, QUESTION_COUNTS } from '../constants/gameConfig'
-import type { Difficulty, QuestionCount } from '../types/game'
+import type { Difficulty, QuestionCount, TimerMode } from '../types/game'
 import { DifficultyBadge } from './svg/DifficultyBadge'
 import { ExplorerMascot } from './svg/ExplorerMascot'
 import { MathAdventureLogo } from './svg/MathAdventureLogo'
@@ -17,16 +21,28 @@ import { MathAdventureLogo } from './svg/MathAdventureLogo'
 interface HomeScreenProps {
   difficulty: Difficulty
   questionCount: QuestionCount
+  timerMode: TimerMode
+  soundEnabled: boolean
   onSelectDifficulty: (difficulty: Difficulty) => void
   onSelectQuestionCount: (count: QuestionCount) => void
+  onSelectTimerMode: (mode: TimerMode) => void
+  onToggleSound: () => void
+  onOpenHelp: () => void
+  onOpenLeaderboard: () => void
   onStartGame: () => void
 }
 
 export function HomeScreen({
   difficulty,
   questionCount,
+  timerMode,
+  soundEnabled,
   onSelectDifficulty,
   onSelectQuestionCount,
+  onSelectTimerMode,
+  onToggleSound,
+  onOpenHelp,
+  onOpenLeaderboard,
   onStartGame,
 }: HomeScreenProps) {
   const shouldReduceMotion = useReducedMotion()
@@ -34,11 +50,11 @@ export function HomeScreen({
   return (
     <section
       aria-labelledby="home-title"
-      className="w-full max-w-xl mx-auto space-y-5"
+      className="w-full max-w-xl mx-auto space-y-4"
     >
-      {/* Brand Lockup Bar */}
-      <header className="flex items-center justify-between gap-3 px-1">
-        <div className="flex items-center gap-3">
+      {/* Brand Lockup & Quick Menu Bar */}
+      <header className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div className="flex items-center gap-2.5">
           <MathAdventureLogo variant="tile" className="w-11 h-11 shadow-xs" />
           <div>
             <p className="text-sm font-extrabold tracking-tight text-slate-900 leading-none">
@@ -50,10 +66,41 @@ export function HomeScreen({
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100/90 border border-amber-200 px-3 py-1 text-xs font-bold text-amber-900">
-          <Compass className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
-          Edisi Kuis
-        </span>
+        <nav aria-label="Menu utama" className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onOpenHelp}
+            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-white/95 hover:bg-sky-50 px-3 text-xs sm:text-sm font-bold text-sky-800 shadow-2xs transition-colors cursor-pointer"
+          >
+            <BookOpen className="w-4 h-4" aria-hidden="true" />
+            <span>Petunjuk</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenLeaderboard}
+            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50/95 hover:bg-amber-100 px-3 text-xs sm:text-sm font-bold text-amber-900 shadow-2xs transition-colors cursor-pointer"
+          >
+            <Trophy className="w-4 h-4 text-amber-700" aria-hidden="true" />
+            <span>Peringkat</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleSound}
+            aria-label={
+              soundEnabled ? 'Matikan efek suara' : 'Aktifkan efek suara'
+            }
+            aria-pressed={soundEnabled}
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white/95 hover:bg-slate-50 text-slate-700 shadow-2xs transition-colors cursor-pointer"
+          >
+            {soundEnabled ? (
+              <Volume2 className="w-4 h-4 text-emerald-700" aria-hidden="true" />
+            ) : (
+              <VolumeX className="w-4 h-4 text-slate-400" aria-hidden="true" />
+            )}
+          </button>
+        </nav>
       </header>
 
       {/* Hero Welcome Card */}
@@ -84,7 +131,7 @@ export function HomeScreen({
               </span>
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200/80 px-2.5 py-1 text-xs font-semibold text-amber-900">
                 <Zap className="w-3 h-3" aria-hidden="true" />
-                Langsung Main
+                Bantuan & Timer
               </span>
             </div>
           </div>
@@ -201,6 +248,62 @@ export function HomeScreen({
         </div>
       </div>
 
+      {/* Timer Mode Selector */}
+      <div className="rounded-3xl bg-white/95 border border-slate-200/80 shadow-sm p-5 space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 id="timer-heading" className="text-base font-bold text-slate-900">
+            3. Mode Waktu
+          </h2>
+          <span className="text-xs font-medium text-slate-500">Opsional</span>
+        </div>
+
+        <div
+          role="radiogroup"
+          aria-labelledby="timer-heading"
+          className="grid grid-cols-2 gap-2.5"
+        >
+          <button
+            type="button"
+            role="radio"
+            aria-checked={timerMode === 'none'}
+            onClick={() => onSelectTimerMode('none')}
+            className={`min-h-[52px] rounded-2xl border-2 px-3 py-2 text-left transition-colors cursor-pointer ${
+              timerMode === 'none'
+                ? 'bg-sky-50 border-sky-500 text-sky-900'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            <p className="text-sm font-bold flex items-center gap-1.5">
+              <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
+              Tanpa Batas
+            </p>
+            <p className="text-[11px] text-slate-600 mt-0.5">
+              Hitung waktu santai
+            </p>
+          </button>
+
+          <button
+            type="button"
+            role="radio"
+            aria-checked={timerMode === 'per-question'}
+            onClick={() => onSelectTimerMode('per-question')}
+            className={`min-h-[52px] rounded-2xl border-2 px-3 py-2 text-left transition-colors cursor-pointer ${
+              timerMode === 'per-question'
+                ? 'bg-amber-50 border-amber-500 text-amber-950'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            <p className="text-sm font-bold flex items-center gap-1.5">
+              <Zap className="w-4 h-4 shrink-0" aria-hidden="true" />
+              15 Detik/Soal
+            </p>
+            <p className="text-[11px] text-slate-600 mt-0.5">
+              Mode tantangan cepat
+            </p>
+          </button>
+        </div>
+      </div>
+
       {/* Rules Summary + Primary CTA */}
       <div className="rounded-3xl bg-sky-50/90 border border-sky-200/80 p-4 sm:p-5 space-y-4">
         <div className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
@@ -211,7 +314,8 @@ export function HomeScreen({
           <p className="leading-relaxed">
             <strong>Aturan singkat:</strong> Kerjakan satu soal per langkah
             dengan jawaban bilangan bulat. Tiap jawaban benar bernilai{' '}
-            <strong>1 poin</strong>, dan soal diacak setiap permainan baru.
+            <strong>1 poin</strong>, dan tersedia <strong>3x bantuan</strong>{' '}
+            per sesi.
           </p>
         </div>
 

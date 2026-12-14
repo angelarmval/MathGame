@@ -3,28 +3,44 @@ import {
   ArrowRight,
   Award,
   CheckCircle2,
+  Clock,
   Home,
+  Lightbulb,
   Send,
+  Volume2,
+  VolumeX,
   XCircle,
 } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent } from 'react'
 import { getDifficultyLabel } from '../constants/gameConfig'
-import type { AnswerRecord, Question } from '../types/game'
+import type { AnswerRecord, Question, TimerMode } from '../types/game'
+import { buildQuestionHint } from '../utils/hint'
+import { formatDuration } from '../utils/leaderboard'
+import { playSoundEffect } from '../utils/sound'
 import { validateAnswerInput } from '../utils/validation'
 import { CelebrationBurst } from './CelebrationBurst'
 import { ProgressTrail } from './ProgressTrail'
 import { MathBuddy } from './svg/MathBuddy'
 import { MathDecor } from './svg/MathDecor'
 
+const QUESTION_TIME_LIMIT_SECONDS = 15
+
 interface GameScreenProps {
   questions: readonly Question[]
   currentIndex: number
   score: number
   answeredCount: number
+  hintsRemaining: number
+  timerMode: TimerMode
+  elapsedSeconds: number
+  soundEnabled: boolean
   currentAnswerRecord: AnswerRecord | null
+  onToggleSound: () => void
+  onUseHint: () => void
   onSubmitAnswer: (userAnswer: number) => void
+  onTimeOut: () => void
   onNextQuestion: () => void
   onReturnHome: () => void
 }
@@ -32,25 +48,38 @@ interface GameScreenProps {
 interface QuestionCardProps {
   question: Question
   isLastQuestion: boolean
+  hintsRemaining: number
+  timerMode: TimerMode
+  soundEnabled: boolean
   currentAnswerRecord: AnswerRecord | null
+  onUseHint: () => void
   onSubmitAnswer: (userAnswer: number) => void
+  onTimeOut: () => void
   onNextQuestion: () => void
 }
 
 function QuestionCard({
   question,
   isLastQuestion,
+  hintsRemaining,
+  timerMode,
+  soundEnabled,
   currentAnswerRecord,
+  onUseHint,
   onSubmitAnswer,
+  onTimeOut,
   onNextQuestion,
 }: QuestionCardProps) {
   const shouldReduceMotion = useReducedMotion()
   const [inputValue, setInputValue] = useState('')
   const [validationMessage, setValidationMessage] = useState<string | null>(null)
+  const [activeHint, setActiveHint] = useState<string | null>(null)
   const [isProcessing, setIsProcessing] = useState(false)
+  const [secondsLeft, setSecondsLeft] = useState(QUESTION_TIME_LIMIT_SECONDS)
 
   const inputRef = useRef<HTMLInputElement>(null)
   const nextButtonRef = useRef<HTMLButtonElement>(null)
+  const timedOutRef = useRef(false)
 
   const isAnswered = currentAnswerRecord !== null
   const isEmptyInput = inputValue.trim() === ''
@@ -65,6 +94,35 @@ function QuestionCard({
       nextButtonRef.current?.focus()
     }
   }, [isAnswered])
+
+  useEffect(() => {
+    if (timerMode !== 'per-question' || isAnswered) {
+      return
+    }
+    const interval = window.setInterval(() => {
+      setSecondsLeft((prev) => {
+        const nextVal = Math.max(0, prev - 1)
+        if (nextVal > 0 && nextVal <= 5) {
+          playSoundEffect('tick', soundEnabled)
+        }
+        return nextVal
+      })
+    }, 1000)
+
+    return () => window.clearInterval(interval)
+  }, [timerMode, isAnswered, soundEnabled])
+
+  useEffect(() => {
+    if (
+      timerMode === 'per-question' &&
+      !isAnswered &&
+      secondsLeft <= 0 &&
+      !timedOutRef.current
+    ) {
+      timedOutRef.current = true
+      onTimeOut()
+    }
+  }, [timerMode, isAnswered, secondsLeft, onTimeOut])
 
   function handleAttemptSubmit() {
     if (isAnswered || isProcessing) {
@@ -106,12 +164,41 @@ function QuestionCard({
     }
   }
 
+  function handleRequestHint() {
+    if (isAnswered || activeHint !== null || hintsRemaining <= 0) {
+      return
+    }
+    playSoundEffect('hint', soundEnabled)
+    setActiveHint(buildQuestionHint(question))
+    onUseHint()
+  }
+
   return (
     <div className="relative rounded-3xl bg-white border border-sky-100 shadow-sm p-5 sm:p-7 overflow-hidden">
       <MathDecor />
       <CelebrationBurst active={Boolean(currentAnswerRecord?.isCorrect)} />
 
       <div className="relative z-10 space-y-4">
+        {/* Per-question timer bar when enabled */}
+        {timerMode === 'per-question' && (
+          <div className="flex items-center justify-between gap-2 rounded-2xl bg-slate-50 border border-slate-200 px-3.5 py-2">
+            <span className="text-xs font-semibold text-slate-600 inline-flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" />
+              Sisa Waktu Soal
+            </span>
+            <span
+              data-testid="question-timer"
+              className={`text-sm font-extrabold tabular-nums ${
+                secondsLeft <= 5 && !isAnswered
+                  ? 'text-rose-600'
+                  : 'text-slate-900'
+              }`}
+            >
+              {secondsLeft} detik
+            </span>
+          </div>
+        )}
+
         <MathBuddy
           expression={question.expression}
           state={
@@ -127,7 +214,7 @@ function QuestionCard({
           initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
           animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
           transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="text-center py-2 sm:py-4"
+          className="text-center py-2 sm:py-3"
         >
           <p className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 mb-2">
             Berapakah hasilnya?
@@ -142,12 +229,29 @@ function QuestionCard({
 
         <form onSubmit={handleFormSubmit} noValidate className="space-y-3.5">
           <div className="space-y-1.5">
-            <label
-              htmlFor="answer-input"
-              className="block text-sm font-semibold text-slate-700"
-            >
-              Jawaban kamu (bilangan bulat)
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="answer-input"
+                className="block text-sm font-semibold text-slate-700"
+              >
+                Jawaban kamu (bilangan bulat)
+              </label>
+
+              <button
+                type="button"
+                onClick={handleRequestHint}
+                disabled={isAnswered || activeHint !== null || hintsRemaining <= 0}
+                className={`min-h-[36px] inline-flex items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold transition-colors ${
+                  isAnswered || activeHint !== null || hintsRemaining <= 0
+                    ? 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
+                    : 'border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 cursor-pointer'
+                }`}
+              >
+                <Lightbulb className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Bantuan ({hintsRemaining})</span>
+              </button>
+            </div>
+
             <input
               ref={inputRef}
               id="answer-input"
@@ -174,6 +278,20 @@ function QuestionCard({
               }`}
             />
           </div>
+
+          {/* Hint Box */}
+          {activeHint && !isAnswered && (
+            <div
+              data-testid="question-hint-box"
+              className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50/90 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-amber-950"
+            >
+              <Lightbulb
+                className="w-4 h-4 text-amber-700 shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <span>{activeHint}</span>
+            </div>
+          )}
 
           {/* Validation Hint */}
           {validationMessage && !isAnswered && (
@@ -226,7 +344,9 @@ function QuestionCard({
                   <p className="font-bold">
                     {currentAnswerRecord.isCorrect
                       ? 'Benar! +1 poin'
-                      : 'Kurang tepat'}
+                      : currentAnswerRecord.timedOut
+                        ? 'Waktu habis!'
+                        : 'Kurang tepat'}
                   </p>
                   {!currentAnswerRecord.isCorrect && (
                     <p className="text-slate-800">
@@ -294,8 +414,15 @@ export function GameScreen({
   currentIndex,
   score,
   answeredCount,
+  hintsRemaining,
+  timerMode,
+  elapsedSeconds,
+  soundEnabled,
   currentAnswerRecord,
+  onToggleSound,
+  onUseHint,
   onSubmitAnswer,
+  onTimeOut,
   onNextQuestion,
   onReturnHome,
 }: GameScreenProps) {
@@ -313,15 +440,33 @@ export function GameScreen({
       {/* Top Status Card */}
       <div className="rounded-3xl bg-white/95 border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-3.5">
         <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={onReturnHome}
-            aria-label="Kembali ke beranda"
-            className="min-h-[44px] min-w-[44px] inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3 text-sm font-semibold text-slate-700 transition-colors cursor-pointer"
-          >
-            <Home className="w-4 h-4" aria-hidden="true" />
-            <span>Beranda</span>
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onReturnHome}
+              aria-label="Kembali ke beranda"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3 text-sm font-semibold text-slate-700 transition-colors cursor-pointer"
+            >
+              <Home className="w-4 h-4" aria-hidden="true" />
+              <span>Beranda</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onToggleSound}
+              aria-label={
+                soundEnabled ? 'Matikan efek suara' : 'Aktifkan efek suara'
+              }
+              aria-pressed={soundEnabled}
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer"
+            >
+              {soundEnabled ? (
+                <Volume2 className="w-4 h-4 text-emerald-700" aria-hidden="true" />
+              ) : (
+                <VolumeX className="w-4 h-4 text-slate-400" aria-hidden="true" />
+              )}
+            </button>
+          </div>
 
           <span className="inline-flex items-center rounded-full bg-sky-50 border border-sky-200 px-3 py-1 text-xs sm:text-sm font-bold text-sky-800">
             Tingkat: {getDifficultyLabel(currentQuestion.difficulty)}
@@ -340,8 +485,15 @@ export function GameScreen({
           <span>
             Soal {currentIndex + 1} dari {questions.length}
           </span>
-          <span className="text-xs font-semibold text-slate-500">
-            Terjawab: {answeredCount}/{questions.length}
+          <span className="text-xs font-semibold text-slate-500 inline-flex items-center gap-2">
+            <span>
+              Terjawab: {answeredCount}/{questions.length}
+            </span>
+            <span>·</span>
+            <span className="inline-flex items-center gap-1">
+              <Clock className="w-3.5 h-3.5 text-sky-600" aria-hidden="true" />
+              {formatDuration(elapsedSeconds)}
+            </span>
           </span>
         </div>
 
@@ -356,8 +508,13 @@ export function GameScreen({
         key={currentQuestion.id}
         question={currentQuestion}
         isLastQuestion={currentIndex === questions.length - 1}
+        hintsRemaining={hintsRemaining}
+        timerMode={timerMode}
+        soundEnabled={soundEnabled}
         currentAnswerRecord={currentAnswerRecord}
+        onUseHint={onUseHint}
         onSubmitAnswer={onSubmitAnswer}
+        onTimeOut={onTimeOut}
         onNextQuestion={onNextQuestion}
       />
     </section>
