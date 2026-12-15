@@ -3,16 +3,77 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:translateX="24.05"
-        android:translateY="25.0"
-        android:scaleX="0.234"
-        android:scaleY="0.234">
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M24,216 V68 C24,46 52,38 68,56 L128,116 L188,56 C204,38 232,46 232,68 V216 H188 V120 L140,168 C133,175 123,175 116,168 L68,120 V216 Z" />
-        <path
-            android:fillColor="#FBBF24"
-            android:pathData="M106,54 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0" />
-    </group>
+    <!-- Adaptive icon foreground in 108dp canvas (safe zone 21..87) -->
+    <!-- Orange hill extends full width to y=108 so circular/squircle masks never clip awkwardly -->
+    <path
+        android:fillColor="#F68D2E"
+        android:pathData="M0,71 Q54,62 108,71 L108,108 L0,108 Z" />
+
+    <!-- Golden yellow sun -->
+    <path
+        android:fillColor="#FCD12A"
+        android:pathData="M67.5,35.5 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+
+    <!-- White + symbol -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M29.5,27 H36.5 V31 H29.5 Z M31.5,25 H34.5 V33 H31.5 Z" />
+    <path
+        android:pathData="M29,29 H37 M33,25 V33"
+        android:strokeWidth="3.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- White x symbol -->
+    <path
+        android:pathData="M43.5,26 L49.5,32 M49.5,26 L43.5,32"
+        android:strokeWidth="3.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Left dark green mountain -->
+    <path
+        android:fillColor="#126E38"
+        android:pathData="M22,69 L43,40 L63,69 Z" />
+
+    <!-- Red summit flag + dark pole -->
+    <path
+        android:fillColor="#E93B32"
+        android:pathData="M62,25 L52,28.5 L62,32 Z" />
+    <path
+        android:fillColor="#0F2942"
+        android:pathData="M61,24.5 L63,24.5 L63,36 L61,36 Z" />
+
+    <!-- Right bright green mountain -->
+    <path
+        android:fillColor="#12BE57"
+        android:pathData="M38,69 L62,33 L86,69 Z" />
+
+    <!-- White snow cap -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M62,33 L55.5,42.5 L58.5,40.5 L61,44 L64,40.8 L67.5,42.5 Z" />
+
+    <!-- Re-draw top edge of orange hill cleanly over mountain bases -->
+    <path
+        android:fillColor="#F68D2E"
+        android:pathData="M0,69.5 Q54,61 108,69.5 L108,86 L0,86 Z" />
+
+    <!-- Dotted white adventure trail -->
+    <path android:fillColor="#FFFFFF" android:pathData="M32,78.5 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M37,77.5 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M42,76 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M46.5,73.5 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M51,70.5 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M56,68.2 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M61,67.2 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" />
+
+    <!-- White division symbol -->
+    <path android:fillColor="#FFFFFF" android:pathData="M71.5,72 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0" />
+    <path
+        android:pathData="M67.5,76 H78.5"
+        android:strokeWidth="2.8"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+    <path android:fillColor="#FFFFFF" android:pathData="M71.5,80 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0" />
 </vector>

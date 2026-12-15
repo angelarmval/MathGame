@@ -4,6 +4,7 @@ import { GameScreen as GamePlayScreen } from './components/GameScreen'
 import { HelpScreen } from './components/HelpScreen'
 import { HomeScreen } from './components/HomeScreen'
 import { LeaderboardScreen } from './components/LeaderboardScreen'
+import { MainMenuScreen } from './components/MainMenuScreen'
 import { ResultScreen } from './components/ResultScreen'
 import { AdventureBackdrop } from './components/svg/AdventureBackdrop'
 import type {
@@ -26,7 +27,7 @@ import { playSoundEffect } from './utils/sound'
 const MAX_HINTS_PER_SESSION = 3
 
 export function App() {
-  const [screen, setScreen] = useState<GameScreen>('home')
+  const [screen, setScreen] = useState<GameScreen>('menu')
   const [difficulty, setDifficulty] = useState<Difficulty>('mudah')
   const [questionCount, setQuestionCount] = useState<QuestionCount>(10)
   const [timerMode, setTimerMode] = useState<TimerMode>('none')
@@ -169,7 +170,12 @@ export function App() {
 
   function handleReturnHome() {
     playSoundEffect('click', soundEnabled)
-    setScreen('home')
+    setScreen('menu')
+  }
+
+  function handleOpenSetup() {
+    playSoundEffect('click', soundEnabled)
+    setScreen('setup')
   }
 
   const currentQuestion = questions[currentIndex]
@@ -182,9 +188,36 @@ export function App() {
       <div className="adventure-bg relative min-h-dvh flex flex-col justify-between px-4 py-5 sm:px-6 sm:py-8 overflow-x-hidden">
         <AdventureBackdrop />
         <main className="relative z-10 w-full my-auto">
-          {screen === 'home' && (
+          {screen === 'menu' && (
             <motion.div
-              key="home"
+              key="menu"
+              initial={
+                shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }
+              }
+              animate={
+                shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }
+              }
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+            >
+              <MainMenuScreen
+                soundEnabled={soundEnabled}
+                onContinueToSetup={handleOpenSetup}
+                onOpenHelp={() => {
+                  playSoundEffect('click', soundEnabled)
+                  setScreen('help')
+                }}
+                onOpenLeaderboard={() => {
+                  playSoundEffect('click', soundEnabled)
+                  setScreen('leaderboard')
+                }}
+                onToggleSound={handleToggleSound}
+              />
+            </motion.div>
+          )}
+
+          {screen === 'setup' && (
+            <motion.div
+              key="setup"
               initial={
                 shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }
               }
@@ -202,8 +235,7 @@ export function App() {
                 onSelectQuestionCount={setQuestionCount}
                 onSelectTimerMode={setTimerMode}
                 onToggleSound={handleToggleSound}
-                onOpenHelp={() => setScreen('help')}
-                onOpenLeaderboard={() => setScreen('leaderboard')}
+                onBackToMenu={handleReturnHome}
                 onStartGame={() => startNewSession(difficulty, questionCount)}
               />
             </motion.div>
@@ -222,7 +254,7 @@ export function App() {
             >
               <HelpScreen
                 onBackToHome={handleReturnHome}
-                onStartGame={() => startNewSession(difficulty, questionCount)}
+                onStartGame={handleOpenSetup}
               />
             </motion.div>
           )}

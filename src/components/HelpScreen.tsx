@@ -38,7 +38,7 @@ export function HelpScreen({ onBackToHome, onStartGame }: HelpScreenProps) {
         </button>
 
         <div className="flex items-center gap-2">
-          <MathAdventureLogo variant="tile" className="w-8 h-8" />
+          <MathAdventureLogo tileClassName="w-8 h-8" />
           <span className="text-sm font-bold text-slate-800">
             Panduan Bermain
           </span>

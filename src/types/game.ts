@@ -4,7 +4,13 @@ export type QuestionCount = 10 | 20 | 30 | 40 | 50
 
 export type TimerMode = 'none' | 'per-question'
 
-export type GameScreen = 'home' | 'help' | 'leaderboard' | 'playing' | 'result'
+export type GameScreen =
+  | 'menu'
+  | 'setup'
+  | 'help'
+  | 'leaderboard'
+  | 'playing'
+  | 'result'
 
 export type QuestionStatus = 'unanswered' | 'answered'
 

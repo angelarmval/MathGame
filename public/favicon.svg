@@ -1,26 +1,72 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>Math Adventure</title><rect width="256" height="256" rx="57.6" fill="#0369A1"/><g transform="translate(30.34 33.39) scale(0.763)" fill="#ffffff">
-  <title id="title-a">Math Adventure — Summit M (Black)</title>
-  <!-- Exact 45-degree diagonals:
-       Left stem: x=24..68. Peak left: (68, 60) -> central valley (128, 120) is dx=60, dy=60 (exact 45 deg!).
-       Inner left diagonal: (68, 120) -> (128, 180) is dx=60, dy=60 (exact 45 deg!).
-       Right side symmetric around x=128. -->
-  <g id="symbol">
-    <path fill="#ffffff" d="
-      M 24 216
-      V 68
-      C 24 46 52 38 68 56
-      L 128 116
-      L 188 56
-      C 204 38 232 46 232 68
-      V 216
-      H 188
-      V 120
-      L 140 168
-      C 133 175 123 175 116 168
-      L 68 120
-      V 216
-      Z
-    "/>
-    <circle cx="128" cy="54" r="22" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title-logo">
+  <title id="title-logo">Logo Math Adventure</title>
+  <defs>
+    <clipPath id="tile-clip">
+      <rect x="0" y="0" width="256" height="256" rx="56" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#tile-clip)">
+    <!-- Sky background -->
+    <rect x="0" y="0" width="256" height="256" fill="#1FA6F0" />
+
+    <!-- Golden yellow sun (top right) -->
+    <circle cx="196" cy="70" r="25" fill="#FCD12A" />
+
+    <!-- White + symbol (top left) -->
+    <path
+      d="M38 56 H64 M51 43 V69"
+      stroke="#FFFFFF"
+      stroke-width="11"
+      stroke-linecap="round"
+    />
+
+    <!-- White x symbol (upper left-center) -->
+    <path
+      d="M90 46 L109 65 M109 46 L90 65"
+      stroke="#FFFFFF"
+      stroke-width="11"
+      stroke-linecap="round"
+    />
+
+    <!-- Left smaller dark green mountain -->
+    <polygon points="18,186 90,88 158,186" fill="#126E38" />
+
+    <!-- Red flag + dark pole at right summit -->
+    <path d="M156 42 L123 53 L156 64 Z" fill="#E93B32" />
+    <rect x="153" y="40" width="6" height="34" rx="3" fill="#0F2942" />
+
+    <!-- Right taller bright green mountain -->
+    <polygon points="74,186 156,66 238,186" fill="#12BE57" />
+
+    <!-- White jagged snow cap -->
+    <polygon
+      points="156,66 135,97 145,91 153,102 162,92 174,98"
+      fill="#FFFFFF"
+    />
+
+    <!-- Warm orange curved hill foreground -->
+    <path
+      d="M0 176 Q128 150 256 176 V256 H0 Z"
+      fill="#F68D2E"
+    />
+
+    <!-- Dotted white adventure trail -->
+    <circle cx="54" cy="218" r="3.8" fill="#FFFFFF" />
+    <circle cx="72" cy="215" r="3.8" fill="#FFFFFF" />
+    <circle cx="90" cy="211" r="3.8" fill="#FFFFFF" />
+    <circle cx="107" cy="204" r="3.8" fill="#FFFFFF" />
+    <circle cx="122" cy="193" r="3.8" fill="#FFFFFF" />
+    <circle cx="137" cy="183" r="3.8" fill="#FFFFFF" />
+    <circle cx="154" cy="179" r="3.8" fill="#FFFFFF" />
+
+    <!-- White division symbol on orange terrain -->
+    <circle cx="195" cy="197" r="4.8" fill="#FFFFFF" />
+    <path
+      d="M178 210 H212"
+      stroke="#FFFFFF"
+      stroke-width="9"
+      stroke-linecap="round"
+    />
+    <circle cx="195" cy="223" r="4.8" fill="#FFFFFF" />
   </g>
-</g></svg>
+</svg>

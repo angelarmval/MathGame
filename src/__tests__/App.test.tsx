@@ -15,13 +15,29 @@ describe('Math Adventure integration flow', () => {
     vi.useRealTimers()
   })
 
-  it('supports Petunjuk screen, sound toggle, hint usage, full game flow, Result, and Peringkat', async () => {
+  it('shows Main Menu first, supports Petunjuk, sound toggle, Setup, Game with hint, Result, and Peringkat', async () => {
     const user = userEvent.setup()
     render(<App />)
 
-    // Verify home screen options & brand logo
+    // Verify dedicated Main Menu first
     expect(screen.getByRole('img', { name: /Logo Math Adventure/i })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: /Math Adventure/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Mulai Bermain/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Petunjuk Bermain/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Papan Peringkat/i })).toBeInTheDocument()
+
+    // Toggle sound on Main Menu
+    await user.click(screen.getByRole('button', { name: /Efek Suara: Aktif/i }))
+    expect(screen.getByRole('button', { name: /Efek Suara: Mati/i })).toBeInTheDocument()
+
+    // Visit Petunjuk screen and return to Main Menu
+    await user.click(screen.getByRole('button', { name: /Petunjuk Bermain/i }))
+    expect(screen.getByRole('heading', { name: /Cara Bermain Math Adventure/i })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Kembali ke Menu Utama/i }))
+
+    // Proceed from Main Menu to Game Setup stage
+    await user.click(screen.getByRole('button', { name: /Mulai Bermain/i }))
+    expect(screen.getByRole('heading', { name: /Persiapan Permainan/i })).toBeInTheDocument()
+
     expect(screen.getByRole('radio', { name: /Mudah/i })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: /Sedang/i })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: /Sulit/i })).toBeInTheDocument()
@@ -29,16 +45,6 @@ describe('Math Adventure integration flow', () => {
     for (const count of [10, 20, 30, 40, 50]) {
       expect(screen.getByRole('radio', { name: `${count} soal` })).toBeInTheDocument()
     }
-
-    // Toggle sound off and back on
-    const soundBtn = screen.getByRole('button', { name: /Matikan efek suara/i })
-    await user.click(soundBtn)
-    expect(screen.getByRole('button', { name: /Aktifkan efek suara/i })).toBeInTheDocument()
-
-    // Visit Petunjuk screen and return
-    await user.click(screen.getByRole('button', { name: /Petunjuk/i }))
-    expect(screen.getByRole('heading', { name: /Cara Bermain Math Adventure/i })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /Kembali ke Menu Utama/i }))
 
     await user.click(screen.getByRole('radio', { name: /Sedang/i }))
     await user.click(screen.getByRole('radio', { name: '10 soal' }))
@@ -124,8 +130,9 @@ describe('Math Adventure integration flow', () => {
     expect(screen.getByRole('heading', { name: /Papan Peringkat/i })).toBeInTheDocument()
     expect(screen.getByText(/Sedang · 9\/10 benar/i)).toBeInTheDocument()
 
-    // Return to home and replay
+    // Return to Main Menu, then go to Setup and start again
     await user.click(screen.getByRole('button', { name: /Kembali ke menu utama/i }))
+    await user.click(screen.getByRole('button', { name: /Mulai Bermain/i }))
     await user.click(screen.getByRole('button', { name: /Mulai Petualangan/i }))
     expect(screen.getByText('Soal 1 dari 10')).toBeInTheDocument()
     expect(screen.getByText('Skor: 0')).toBeInTheDocument()
@@ -137,6 +144,9 @@ describe('Math Adventure integration flow', () => {
     render(<App />)
 
     act(() => {
+      screen.getByRole('button', { name: /Mulai Bermain/i }).click()
+    })
+    act(() => {
       screen.getByRole('radio', { name: /15 Detik\/Soal/i }).click()
     })
     act(() => {
@@ -146,7 +156,7 @@ describe('Math Adventure integration flow', () => {
     expect(screen.getByTestId('question-timer')).toHaveTextContent('15 detik')
 
     act(() => {
-      vi.advanceTimersByTime(16000)
+      vi.advanceTimersByTime(15000)
     })
 
     expect(screen.getByText('Waktu habis!')).toBeInTheDocument()
